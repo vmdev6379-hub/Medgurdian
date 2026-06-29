@@ -1,0 +1,39 @@
+i want to make the real time application so i want all the requirements and code about this project i already have a dataset and then i also want to deploy this application in render or replit . this is look like a website based application. i have a dataset which is having 100+ symptoms and aslo appropriate disease. i want a initial login pages which is common for all user first give their username,password,location and redirect into next pages in this pages symptoms are shown like a form filling method all shown user just click the symptons which they having and the they predict in the bottom it will the show the appropraite disease and also suggest whic doctor is suitable for those disease atlast i want add some feauture like if the user location is thanjavur and the disease is skin allegry it wil suggest the skin doctor and show the nearest skin doctor location in google maps 
+
+MedGuardian/
+
+├── app.py
+│
+├── model/
+│   ├── disease_model.pkl
+│   ├── label_encoder.pkl
+│   └── symptom_columns.pkl
+│
+├── templates/
+│   ├── login.html
+│   ├── register.html
+│   ├── dashboard.html
+│   ├── result.html
+│   └── history.html
+│
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   │
+│   └── images/
+│
+├── database/
+│   └── models.py
+│
+├── utils/
+│   ├── predictor.py
+│   ├── doctors.py
+│   └── maps.py
+│
+├── requirements.txt
+│
+├── Procfile
+│
+├── runtime.txt
+│
+└── render.yaml

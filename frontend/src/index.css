@@ -1,0 +1,168 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --surface-0: #0a0e27;
+  --surface-1: #111835;
+  --surface-2: #1a234a;
+  --text-primary: #ffffff;
+  --text-secondary: #a8b4d6;
+  --text-muted: #6b7a9e;
+  --border: rgba(255,255,255,0.1);
+  --border-strong: rgba(255,255,255,0.18);
+  --bg-accent: #0d2a5c;
+  --text-accent: #4da3ff;
+  --fill-accent: #378add;
+  --on-accent: #ffffff;
+  --fill-success: #1d9e75;
+  --fill-warning: #ef9f27;
+  --radius: 8px;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--surface-0);
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+
+/* Card Design */
+.card {
+  border: 0.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+/* Heading */
+h2 {
+  color: var(--text-primary);
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+/* Buttons */
+.btn-primary,
+.btn-success,
+.btn-danger,
+.btn-light {
+  border-radius: var(--radius);
+  border: 0.5px solid var(--border-strong);
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.12s;
+}
+
+.btn-primary {
+  background: var(--fill-accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+.btn-primary:hover {
+  opacity: 0.88;
+}
+
+.btn-success {
+  background: var(--fill-accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+.btn-success:hover {
+  opacity: 0.88;
+}
+
+.btn-danger {
+  background: var(--fill-accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+.btn-danger:hover {
+  opacity: 0.88;
+}
+
+.btn-light {
+  background: var(--fill-accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+.btn-light:hover {
+  opacity: 0.88;
+}
+
+/* Navbar */
+.navbar {
+  background: var(--surface-1) !important;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.navbar-brand {
+  color: var(--text-primary) !important;
+  font-weight: 500;
+}
+
+/* Input Fields */
+.form-control {
+  border-radius: var(--radius);
+  border: 0.5px solid var(--border-strong);
+  background: #0d2a5c;
+  color: var(--text-primary);
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.form-control:focus {
+  border-color: var(--fill-accent);
+  box-shadow: 0 0 0 3px var(--bg-accent);
+  outline: none;
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+}
+
+/* Symptoms */
+.form-check {
+  margin-bottom: 8px;
+}
+
+/* Result Page */
+.result-box {
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 0.5px solid var(--border);
+}
+
+/* Map */
+iframe {
+  border-radius: 12px;
+  border: 0.5px solid var(--border);
+}

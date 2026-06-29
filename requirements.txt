@@ -1,0 +1,12 @@
+Flask==3.1.0
+Flask-SQLAlchemy
+Flask-Login
+Flask-CORS
+Flask-Session
+gunicorn
+pandas
+numpy
+scikit-learn
+joblib
+psycopg2-binary
+Werkzeug

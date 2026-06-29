@@ -1,0 +1,563 @@
+import { useState, useMemo } from "react";
+
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const MEMBERS = [
+  { id: 1,  name: "Aisha Reeves",   initials: "AR", role: "Senior Engineer",   dept: "Engineering", avatarBg: "#E6F1FB", avatarColor: "#0C447C", status: "online",  email: "a.reeves@co.io",    phone: "+1 415 555 0121",   location: "San Francisco, US", time: "9:41 AM",  reports: "Marcus Chen",    joined: "Mar 2021", skills: ["React", "TypeScript", "Node.js", "AWS"] },
+  { id: 2,  name: "Dev Kapoor",     initials: "DK", role: "Product Designer",  dept: "Design",      avatarBg: "#EEEDFE", avatarColor: "#3C3489", status: "online",  email: "d.kapoor@co.io",    phone: "+44 20 7946 0812",  location: "London, UK",        time: "5:41 PM",  reports: "Tina Schreiber", joined: "Jul 2022", skills: ["Figma", "Design systems", "Prototyping", "User research"] },
+  { id: 3,  name: "Mia Okonkwo",    initials: "MO", role: "Marketing Lead",    dept: "Marketing",   avatarBg: "#FAECE7", avatarColor: "#993C1D", status: "away",    email: "m.okonkwo@co.io",   phone: "+49 30 1234 5678",  location: "Berlin, DE",        time: "6:41 PM",  reports: "Sam Torres",     joined: "Jan 2020", skills: ["SEO", "Content strategy", "Analytics", "HubSpot"] },
+  { id: 4,  name: "Leo Ferreira",   initials: "LF", role: "Backend Engineer",  dept: "Engineering", avatarBg: "#E1F5EE", avatarColor: "#085041", status: "online",  email: "l.ferreira@co.io",  phone: "+55 11 9999 0001",  location: "São Paulo, BR",     time: "1:41 PM",  reports: "Marcus Chen",    joined: "Nov 2022", skills: ["Go", "PostgreSQL", "Kubernetes", "Redis"] },
+  { id: 5,  name: "Sara Müller",    initials: "SM", role: "Financial Analyst", dept: "Finance",     avatarBg: "#FAEEDA", avatarColor: "#854F0B", status: "offline", email: "s.muller@co.io",    phone: "+49 89 5555 0099",  location: "Munich, DE",        time: "6:41 PM",  reports: "Karl Brandt",    joined: "Feb 2019", skills: ["Excel", "SQL", "Financial modelling", "Tableau"] },
+  { id: 6,  name: "James Wu",       initials: "JW", role: "Support Engineer",  dept: "Support",     avatarBg: "#EAF3DE", avatarColor: "#3B6D11", status: "online",  email: "j.wu@co.io",        phone: "+1 212 555 0987",   location: "New York, US",      time: "12:41 PM", reports: "Clara Diaz",     joined: "Aug 2023", skills: ["Zendesk", "Python", "Documentation", "Slack"] },
+  { id: 7,  name: "Priya Nair",     initials: "PN", role: "UX Researcher",     dept: "Design",      avatarBg: "#FBEAF0", avatarColor: "#72243E", status: "away",    email: "p.nair@co.io",      phone: "+91 80 4112 3456",  location: "Bengaluru, IN",     time: "11:11 PM", reports: "Tina Schreiber", joined: "May 2021", skills: ["User interviews", "Figma", "Miro", "Usability testing"] },
+  { id: 8,  name: "Carlos Ramos",   initials: "CR", role: "Growth Manager",    dept: "Marketing",   avatarBg: "#FAECE7", avatarColor: "#993C1D", status: "online",  email: "c.ramos@co.io",     phone: "+34 91 555 0023",   location: "Madrid, ES",        time: "6:41 PM",  reports: "Sam Torres",     joined: "Oct 2020", skills: ["A/B testing", "Meta Ads", "Google Analytics", "CRO"] },
+  { id: 9,  name: "Nina Johansson", initials: "NJ", role: "Staff Engineer",    dept: "Engineering", avatarBg: "#E6F1FB", avatarColor: "#0C447C", status: "online",  email: "n.johansson@co.io", phone: "+46 8 555 0044",    location: "Stockholm, SE",     time: "6:41 PM",  reports: "Marcus Chen",    joined: "Dec 2018", skills: ["System design", "Rust", "Microservices", "Kafka"] },
+  { id: 10, name: "Omar Khalid",    initials: "OK", role: "Visual Designer",   dept: "Design",      avatarBg: "#EEEDFE", avatarColor: "#3C3489", status: "offline", email: "o.khalid@co.io",    phone: "+971 4 555 0066",   location: "Dubai, AE",         time: "9:41 PM",  reports: "Tina Schreiber", joined: "Sep 2022", skills: ["Illustrator", "Motion design", "Brand", "After Effects"] },
+  { id: 11, name: "Yuna Park",      initials: "YP", role: "Data Engineer",     dept: "Engineering", avatarBg: "#E1F5EE", avatarColor: "#085041", status: "online",  email: "y.park@co.io",      phone: "+82 2 555 0077",    location: "Seoul, KR",         time: "2:41 AM",  reports: "Marcus Chen",    joined: "Apr 2023", skills: ["dbt", "Snowflake", "Airflow", "Python"] },
+  { id: 12, name: "Ethan Brooks",   initials: "EB", role: "Copywriter",        dept: "Marketing",   avatarBg: "#FAEEDA", avatarColor: "#854F0B", status: "away",    email: "e.brooks@co.io",    phone: "+1 646 555 0188",   location: "New York, US",      time: "12:41 PM", reports: "Sam Torres",     joined: "Jun 2021", skills: ["Content writing", "Brand voice", "Email campaigns", "Notion"] },
+];
+
+const TABS = [
+  { label: "All",         key: "all",         count: 48 },
+  { label: "Engineering", key: "Engineering", count: 18 },
+  { label: "Design",      key: "Design",      count: 9  },
+  { label: "Marketing",   key: "Marketing",   count: 11 },
+  { label: "Other",       key: "other",       count: 10 },
+];
+
+const NAV_MAIN = [
+  { icon: "ti-users",    label: "All members", badge: 48, key: "all" },
+  { icon: "ti-star",     label: "Favourites" },
+  { icon: "ti-clock",    label: "Recently viewed" },
+];
+
+const NAV_DEPTS = [
+  { icon: "ti-code",      label: "Engineering" },
+  { icon: "ti-palette",   label: "Design" },
+  { icon: "ti-chart-bar", label: "Marketing" },
+  { icon: "ti-coin",      label: "Finance" },
+  { icon: "ti-headset",   label: "Support" },
+];
+
+const NAV_MANAGE = [
+  { icon: "ti-user-plus", label: "Invite member" },
+  { icon: "ti-settings",  label: "Settings" },
+];
+
+// ─── STATUS DOT ─────────────────────────────────────────────────────────────
+
+const STATUS_COLORS = {
+  online:  "#1d9e75",
+  away:    "#ef9f27",
+  offline: "#b4b2a9",
+};
+
+// ─── STYLES (CSS-in-JS object helpers) ──────────────────────────────────────
+
+const css = {
+  // Layout
+  app: {
+    display: "flex",
+    height: "100vh",
+    overflow: "hidden",
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    background: "#f0efea",
+    color: "#1a1917",
+  },
+
+  // Sidebar
+  sidebar: {
+    width: 240,
+    flexShrink: 0,
+    background: "#f8f7f4",
+    borderRight: "0.5px solid rgba(0,0,0,0.1)",
+    display: "flex",
+    flexDirection: "column",
+    height: "100vh",
+    overflowY: "auto",
+  },
+  sidebarLogo: {
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+    padding: "20px 20px 22px",
+  },
+  logoMark: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    background: "#378add",
+    color: "#fff",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontSize: 15,
+    flexShrink: 0,
+  },
+  appName: { fontSize: 15, fontWeight: 500, color: "#1a1917" },
+  navSection: { padding: "0 12px", marginBottom: 24 },
+  navLabel: {
+    fontSize: 10,
+    fontWeight: 600,
+    color: "#9b9a96",
+    letterSpacing: "0.07em",
+    textTransform: "uppercase",
+    padding: "0 8px",
+    marginBottom: 5,
+  },
+  sidebarFooter: {
+    marginTop: "auto",
+    padding: "14px 20px",
+    borderTop: "0.5px solid rgba(0,0,0,0.1)",
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+  },
+  footerAvatar: {
+    width: 30,
+    height: 30,
+    borderRadius: "50%",
+    background: "#eeedfe",
+    color: "#3c3489",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontSize: 11,
+    fontWeight: 600,
+    flexShrink: 0,
+  },
+  footerInfo: { flex: 1, minWidth: 0 },
+  footerName: { fontSize: 13, fontWeight: 500, color: "#1a1917", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
+  footerRole: { fontSize: 11, color: "#9b9a96" },
+
+  // Main
+  main: { flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", minWidth: 0 },
+  mainHeader: { padding: "22px 24px 0" },
+  heading: { fontSize: 20, fontWeight: 500, color: "#1a1917", marginBottom: 3 },
+  subheading: { fontSize: 13, color: "#9b9a96", marginBottom: 16 },
+  toolbar: { display: "flex", alignItems: "center", gap: 8 },
+  searchWrap: { flex: 1, position: "relative" },
+  searchIcon: {
+    position: "absolute",
+    left: 10,
+    top: "50%",
+    transform: "translateY(-50%)",
+    fontSize: 16,
+    color: "#9b9a96",
+    pointerEvents: "none",
+  },
+  searchInput: {
+    width: "100%",
+    padding: "8px 12px 8px 34px",
+    fontSize: 13,
+    fontFamily: "inherit",
+    border: "0.5px solid rgba(0,0,0,0.18)",
+    borderRadius: 8,
+    background: "#fff",
+    color: "#1a1917",
+    outline: "none",
+  },
+  toolbarBtn: {
+    display: "flex",
+    alignItems: "center",
+    gap: 6,
+    padding: "8px 12px",
+    fontSize: 13,
+    fontFamily: "inherit",
+    color: "#5c5b57",
+    border: "0.5px solid rgba(0,0,0,0.18)",
+    borderRadius: 8,
+    cursor: "pointer",
+    background: "#fff",
+    whiteSpace: "nowrap",
+  },
+
+  // Tabs
+  tabs: {
+    display: "flex",
+    borderBottom: "0.5px solid rgba(0,0,0,0.1)",
+    padding: "0 24px",
+    marginTop: 16,
+  },
+
+  // Grid
+  gridWrap: { flex: 1, overflowY: "auto", padding: "18px 24px 24px" },
+  grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(155px, 1fr))", gap: 10 },
+  noResults: { gridColumn: "1 / -1", padding: 40, textAlign: "center", color: "#9b9a96", fontSize: 14 },
+
+  // Profile Panel
+  profilePanel: {
+    width: 290,
+    flexShrink: 0,
+    background: "#f8f7f4",
+    borderLeft: "0.5px solid rgba(0,0,0,0.1)",
+    display: "flex",
+    flexDirection: "column",
+    overflowY: "auto",
+    height: "100vh",
+  },
+  profileEmpty: {
+    flex: 1,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    padding: 32,
+  },
+  profileHeader: {
+    padding: "24px 20px 18px",
+    borderBottom: "0.5px solid rgba(0,0,0,0.1)",
+    textAlign: "center",
+  },
+  profileName:  { fontSize: 16, fontWeight: 500, color: "#1a1917", marginBottom: 2 },
+  profileTitle: { fontSize: 13, color: "#9b9a96", marginBottom: 14 },
+  profileActions: { display: "flex", gap: 8, justifyContent: "center" },
+  profileBody: { padding: "16px 20px" },
+  infoSection: { marginBottom: 20 },
+  sectionTitle: {
+    fontSize: 10,
+    fontWeight: 600,
+    textTransform: "uppercase",
+    letterSpacing: "0.07em",
+    color: "#9b9a96",
+    marginBottom: 10,
+  },
+  skillsWrap: { display: "flex", flexWrap: "wrap", gap: 6 },
+};
+
+// ─── SUB-COMPONENTS ──────────────────────────────────────────────────────────
+
+/** Single sidebar nav item */
+function NavItem({ icon, label, badge, active, onClick }) {
+  const base = {
+    display: "flex",
+    alignItems: "center",
+    gap: 9,
+    padding: "8px 10px",
+    borderRadius: 8,
+    cursor: "pointer",
+    fontSize: 13.5,
+    color: active ? "#185fa5" : "#5c5b57",
+    background: active ? "#e6f1fb" : "transparent",
+    marginBottom: 1,
+    userSelect: "none",
+    transition: "background 0.12s",
+    border: "none",
+    width: "100%",
+    textAlign: "left",
+    fontFamily: "inherit",
+  };
+  return (
+    <button style={base} onClick={onClick}>
+      <i className={`ti ${icon}`} style={{ fontSize: 16 }} />
+      {label}
+      {badge !== undefined && (
+        <span style={{ marginLeft: "auto", background: "#378add", color: "#fff", fontSize: 10, fontWeight: 600, padding: "1px 6px", borderRadius: 12 }}>
+          {badge}
+        </span>
+      )}
+    </button>
+  );
+}
+
+/** Nav section with label + items */
+function NavSection({ title, items }) {
+  return (
+    <div style={css.navSection}>
+      <div style={css.navLabel}>{title}</div>
+      {items.map((item) => (
+        <NavItem key={item.label} {...item} />
+      ))}
+    </div>
+  );
+}
+
+/** Member card in the grid */
+function MemberCard({ member, selected, onClick }) {
+  const cardStyle = {
+    background: selected ? "#e6f1fb" : "#fff",
+    border: selected ? "0.5px solid #378add" : "0.5px solid rgba(0,0,0,0.1)",
+    borderRadius: 12,
+    padding: "18px 12px 14px",
+    cursor: "pointer",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    textAlign: "center",
+    gap: 7,
+    userSelect: "none",
+  };
+
+  return (
+    <div style={cardStyle} onClick={onClick} role="button" aria-label={`View profile of ${member.name}`}>
+      {/* Avatar */}
+      <div style={{ position: "relative", width: 50, height: 50 }}>
+        <div style={{
+          width: 50, height: 50, borderRadius: "50%",
+          background: member.avatarBg, color: member.avatarColor,
+          display: "flex", alignItems: "center", justifyContent: "center",
+          fontSize: 16, fontWeight: 600,
+        }}>
+          {member.initials}
+        </div>
+        {/* Status dot */}
+        <span style={{
+          position: "absolute", bottom: 1, right: 1,
+          width: 11, height: 11, borderRadius: "50%",
+          background: STATUS_COLORS[member.status],
+          border: selected ? "2px solid #e6f1fb" : "2px solid #fff",
+        }} />
+      </div>
+
+      <div style={{ fontSize: 13, fontWeight: 500, color: selected ? "#185fa5" : "#1a1917" }}>
+        {member.name}
+      </div>
+      <div style={{ fontSize: 11, color: selected ? "#185fa5" : "#9b9a96", opacity: selected ? 0.75 : 1 }}>
+        {member.role}
+      </div>
+    </div>
+  );
+}
+
+/** A single info row in the profile panel */
+function InfoRow({ icon, label, children }) {
+  return (
+    <div style={{
+      display: "flex", alignItems: "flex-start", gap: 10,
+      padding: "7px 0", borderBottom: "0.5px solid rgba(0,0,0,0.1)",
+      fontSize: 13,
+    }}>
+      <i className={`ti ${icon}`} style={{ fontSize: 15, color: "#9b9a96", marginTop: 1, flexShrink: 0 }} />
+      <span style={{ color: "#9b9a96", minWidth: 62, flexShrink: 0 }}>{label}</span>
+      <span style={{ color: "#1a1917", flex: 1, minWidth: 0, wordBreak: "break-word" }}>{children}</span>
+    </div>
+  );
+}
+
+/** Profile panel when a member is selected */
+function ProfileDetail({ member }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+      {/* Header */}
+      <div style={css.profileHeader}>
+        <div style={{
+          width: 72, height: 72, borderRadius: "50%",
+          background: member.avatarBg, color: member.avatarColor,
+          display: "flex", alignItems: "center", justifyContent: "center",
+          fontSize: 24, fontWeight: 600, margin: "0 auto 12px",
+        }}>
+          {member.initials}
+        </div>
+        <div style={css.profileName}>{member.name}</div>
+        <div style={css.profileTitle}>{member.role}</div>
+        <div style={css.profileActions}>
+          <ActionButton primary icon="ti-message">Message</ActionButton>
+          <ActionButton icon="ti-mail">Email</ActionButton>
+        </div>
+      </div>
+
+      {/* Body */}
+      <div style={css.profileBody}>
+        <section style={css.infoSection}>
+          <div style={css.sectionTitle}>Contact</div>
+          <InfoRow icon="ti-mail" label="Email">
+            <a href={`mailto:${member.email}`} style={{ color: "#185fa5", textDecoration: "none" }}>{member.email}</a>
+          </InfoRow>
+          <InfoRow icon="ti-phone"    label="Phone">{member.phone}</InfoRow>
+          <InfoRow icon="ti-map-pin"  label="Location">{member.location}</InfoRow>
+          <InfoRow icon="ti-clock"    label="Local time">{member.time}</InfoRow>
+        </section>
+
+        <section style={css.infoSection}>
+          <div style={css.sectionTitle}>Role</div>
+          <InfoRow icon="ti-briefcase" label="Dept">{member.dept}</InfoRow>
+          <InfoRow icon="ti-user"      label="Reports to">{member.reports}</InfoRow>
+          <InfoRow icon="ti-calendar"  label="Joined">{member.joined}</InfoRow>
+        </section>
+
+        <section style={css.infoSection}>
+          <div style={css.sectionTitle}>Skills</div>
+          <div style={css.skillsWrap}>
+            {member.skills.map((skill) => (
+              <span key={skill} style={{
+                fontSize: 11, padding: "3px 9px", borderRadius: 8,
+                background: "#f0efea", border: "0.5px solid rgba(0,0,0,0.1)",
+                color: "#5c5b57",
+              }}>
+                {skill}
+              </span>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/** Reusable action button */
+function ActionButton({ icon, primary, children, onClick }) {
+  return (
+    <button
+      onClick={onClick}
+      style={{
+        display: "flex", alignItems: "center", gap: 5,
+        padding: "7px 14px", fontSize: 12, fontWeight: 500,
+        fontFamily: "inherit", borderRadius: 8, cursor: "pointer",
+        border: primary ? "none" : "0.5px solid rgba(0,0,0,0.18)",
+        background: primary ? "#378add" : "#fff",
+        color: primary ? "#fff" : "#1a1917",
+      }}
+    >
+      <i className={`ti ${icon}`} style={{ fontSize: 14 }} />
+      {children}
+    </button>
+  );
+}
+
+// ─── ROOT COMPONENT ──────────────────────────────────────────────────────────
+
+export default function TeamDirectory() {
+  const [query,      setQuery]      = useState("");
+  const [activeTab,  setActiveTab]  = useState("all");
+  const [selectedId, setSelectedId] = useState(null);
+
+  const filtered = useMemo(() => {
+    const q = query.toLowerCase();
+    return MEMBERS.filter((m) => {
+      const matchDept =
+        activeTab === "all" ||
+        m.dept === activeTab ||
+        (activeTab === "other" && !["Engineering", "Design", "Marketing"].includes(m.dept));
+      const matchSearch =
+        !q ||
+        m.name.toLowerCase().includes(q) ||
+        m.role.toLowerCase().includes(q) ||
+        m.skills.some((s) => s.toLowerCase().includes(q));
+      return matchDept && matchSearch;
+    });
+  }, [query, activeTab]);
+
+  const selectedMember = MEMBERS.find((m) => m.id === selectedId) ?? null;
+
+  return (
+    <div style={css.app}>
+
+      {/* ── SIDEBAR ─────────────────────────────────── */}
+      <aside style={css.sidebar}>
+        <div style={css.sidebarLogo}>
+          <div style={css.logoMark}><i className="ti ti-building" /></div>
+          <span style={css.appName}>Teambase</span>
+        </div>
+
+        <NavSection title="Directory" items={NAV_MAIN} />
+        <NavSection title="Departments" items={NAV_DEPTS} />
+        <NavSection title="Manage" items={NAV_MANAGE} />
+
+        <div style={css.sidebarFooter}>
+          <div style={css.footerAvatar}>YL</div>
+          <div style={css.footerInfo}>
+            <div style={css.footerName}>Yuki Lawson</div>
+            <div style={css.footerRole}>Admin</div>
+          </div>
+          <i className="ti ti-dots-vertical" style={{ fontSize: 16, color: "#9b9a96", cursor: "pointer" }} />
+        </div>
+      </aside>
+
+      {/* ── MAIN ─────────────────────────────────────── */}
+      <main style={css.main}>
+        <div style={css.mainHeader}>
+          <h1 style={css.heading}>Team directory</h1>
+          <p style={css.subheading}>Browse and connect with 48 members across your organisation</p>
+
+          {/* Toolbar */}
+          <div style={css.toolbar}>
+            <div style={css.searchWrap}>
+              <i className="ti ti-search" style={css.searchIcon} />
+              <input
+                type="text"
+                placeholder="Search by name, role, or skill…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                style={css.searchInput}
+              />
+            </div>
+            <button style={css.toolbarBtn}>
+              <i className="ti ti-adjustments-horizontal" style={{ fontSize: 15 }} /> Filter
+            </button>
+            <button style={css.toolbarBtn}>
+              <i className="ti ti-layout-grid" style={{ fontSize: 15 }} />
+            </button>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div style={css.tabs}>
+          {TABS.map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              style={{
+                fontSize: 13,
+                padding: "8px 14px",
+                cursor: "pointer",
+                color: activeTab === tab.key ? "#185fa5" : "#9b9a96",
+                borderBottom: activeTab === tab.key ? "2px solid #378add" : "2px solid transparent",
+                fontWeight: activeTab === tab.key ? 500 : 400,
+                marginBottom: -0.5,
+                background: "none",
+                border: "none",
+                borderBottom: activeTab === tab.key ? "2px solid #378add" : "2px solid transparent",
+                fontFamily: "inherit",
+                userSelect: "none",
+              }}
+            >
+              {tab.label}
+              <span style={{
+                fontSize: 10, color: "#9b9a96",
+                background: "#f0efea", padding: "1px 6px",
+                borderRadius: 10, marginLeft: 4,
+              }}>
+                {tab.count}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {/* Grid */}
+        <div style={css.gridWrap}>
+          {filtered.length === 0 ? (
+            <div style={{ ...css.grid }}>
+              <div style={css.noResults}>No members found</div>
+            </div>
+          ) : (
+            <div style={css.grid}>
+              {filtered.map((member) => (
+                <MemberCard
+                  key={member.id}
+                  member={member}
+                  selected={selectedId === member.id}
+                  onClick={() => setSelectedId(member.id)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
+
+      {/* ── PROFILE PANEL ──────────────────────────── */}
+      <aside style={css.profilePanel}>
+        {selectedMember ? (
+          <ProfileDetail member={selectedMember} />
+        ) : (
+          <div style={css.profileEmpty}>
+            <i className="ti ti-user-circle" style={{ fontSize: 36, color: "#9b9a96" }} />
+            <p style={{ fontSize: 13, color: "#9b9a96", textAlign: "center", lineHeight: 1.5 }}>
+              Select a team member to view their profile
+            </p>
+          </div>
+        )}
+      </aside>
+    </div>
+  );
+}
